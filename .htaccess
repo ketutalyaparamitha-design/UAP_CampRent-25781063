@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(config(\.local|\.example)?\.php|bootstrap\.php|rental\.php|ai\.php|database\.sql|\.gitignore)$">
+    Require all denied
+</FilesMatch>

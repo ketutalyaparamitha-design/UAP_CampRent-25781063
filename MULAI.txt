@@ -1,0 +1,15 @@
+LANGKAH CEPAT (LARAGON WINDOWS)
+
+1. Pindahkan folder CampRent ke C:\laragon\www\CampRent
+   (Sesuaikan jika Laragon terpasang di drive D:).
+2. Buka Laragon, klik Start All.
+3. Buka Database/HeidiSQL. Jalankan database.sql.
+4. Buka http://localhost/CampRent/ pada browser.
+5. Login: petugas / Camping#2026! (akun demo lokal).
+6. Copy config.example.php menjadi config.local.php, isi model dan API key dari dosen.
+   Simpan hanya di lokal; tidak perlu kirim API key ke ChatGPT atau GitHub.
+7. Uji fitur, lihat docs/UJI_DAN_DEMO.md. Ketentuan dan endpoint ada di docs.
+8. Commit ke GitHub setelah berhasil diuji, ikuti README.md.
+
+CATATAN: Jika MySQL mempunyai password, isi db_password di config.local.php.
+PHP minimum 8.1; PDO MySQL dan cURL harus aktif.

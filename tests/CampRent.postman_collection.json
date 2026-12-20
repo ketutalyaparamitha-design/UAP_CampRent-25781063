@@ -1,0 +1,1288 @@
+{
+  "info": {
+    "name": "UAS API CampRent - Ketut Alya Paramitha",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Uji lokal PHP MySQL. Data contoh. API AI diuji manual setelah konfigurasi."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/CampRent"
+    },
+    {
+      "key": "password",
+      "value": "Camping#2026!"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "tool_id",
+      "value": ""
+    },
+    {
+      "key": "rental_id",
+      "value": ""
+    },
+    {
+      "key": "rental2",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "tomorrow",
+      "value": ""
+    },
+    {
+      "key": "yesterday",
+      "value": ""
+    },
+    {
+      "key": "stamp",
+      "value": ""
+    },
+    {
+      "key": "phone",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "401 | alat tanpa login",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=equipment",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "equipment"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const date = new Date(Date.now()+7*3600000);",
+              "const day = n => new Date(date.getTime()+n*86400000).toISOString().slice(0,10);",
+              "pm.collectionVariables.set(\"today\",day(0));",
+              "pm.collectionVariables.set(\"tomorrow\",day(1));",
+              "pm.collectionVariables.set(\"yesterday\",day(-1));",
+              "pm.collectionVariables.set(\"stamp\",String(Date.now()));",
+              "pm.collectionVariables.set(\"phone\",\"08\"+String(Date.now()).slice(-10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\",function(){pm.response.to.have.status(401);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 | login salah",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "login"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"petugas\", \"password\": \"salah\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\",function(){pm.response.to.have.status(401);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | login petugas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "login"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"petugas\", \"password\": \"{{password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.collectionVariables.set(\"csrf\", pm.response.json().csrf);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | daftar alat",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=equipment",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "equipment"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.test(\"Daftar alat\",()=>pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "422 | kapasitas tenda kosong",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=equipment",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "equipment"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Test {{stamp}}\", \"category\": \"Tenda\", \"capacity\": \"\", \"stock\": 5}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 422\",function(){pm.response.to.have.status(422);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "403 | POST tanpa CSRF",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=equipment",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "equipment"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Tenda Test\", \"category\": \"Tenda\", \"capacity\": \"4 orang\", \"stock\": 5}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\",function(){pm.response.to.have.status(403);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "201 | tambah alat uji",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=equipment",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "equipment"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Tenda Uji {{stamp}}\", \"category\": \"Tenda\", \"capacity\": \"4 orang\", \"stock\": 5}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",function(){pm.response.to.have.status(201);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.collectionVariables.set(\"tool_id\",String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | ubah alat uji",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=equipment&id={{tool_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "equipment"
+            },
+            {
+              "key": "id",
+              "value": "{{tool_id}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Tenda Uji {{stamp}}\", \"category\": \"Tenda\", \"capacity\": \"4 orang\", \"stock\": 5}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 | stok 5 diminta 7",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=rentals",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "rentals"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer\": \"Penyewa Uji {{stamp}}\", \"phone\": \"{{phone}}\", \"pickup_date\": \"{{today}}\", \"return_date\": \"{{tomorrow}}\", \"items\": [{\"equipment_id\": \"{{tool_id}}\", \"qty\": 7}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\",function(){pm.response.to.have.status(409);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "201 | pesan 5 unit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=rentals",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "rentals"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer\": \"Penyewa Uji {{stamp}}\", \"phone\": \"{{phone}}\", \"pickup_date\": \"{{today}}\", \"return_date\": \"{{tomorrow}}\", \"items\": [{\"equipment_id\": \"{{tool_id}}\", \"qty\": 5}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",function(){pm.response.to.have.status(201);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.collectionVariables.set(\"rental_id\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | stok tersedia 0",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=availability&pickup_date={{today}}&return_date={{tomorrow}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "availability"
+            },
+            {
+              "key": "pickup_date",
+              "value": "{{today}}"
+            },
+            {
+              "key": "return_date",
+              "value": "{{tomorrow}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.test(\"Stok habis\",()=>pm.expect(pm.response.json().data.find(x=>String(x.id)===pm.collectionVariables.get(\"tool_id\")).available).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 | pesanan bentrok",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=rentals",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "rentals"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer\": \"Penyewa Uji {{stamp}}\", \"phone\": \"{{phone}}\", \"pickup_date\": \"{{today}}\", \"return_date\": \"{{tomorrow}}\", \"items\": [{\"equipment_id\": \"{{tool_id}}\", \"qty\": 1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\",function(){pm.response.to.have.status(409);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | batalkan tanpa hapus",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=status&id={{rental_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "status"
+            },
+            {
+              "key": "id",
+              "value": "{{rental_id}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"batal\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | ketersediaan pulih",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=availability&pickup_date={{today}}&return_date={{tomorrow}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "availability"
+            },
+            {
+              "key": "pickup_date",
+              "value": "{{today}}"
+            },
+            {
+              "key": "return_date",
+              "value": "{{tomorrow}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.test(\"Stok pulih 5\",()=>pm.expect(pm.response.json().data.find(x=>String(x.id)===pm.collectionVariables.get(\"tool_id\")).available).to.eql(5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | riwayat batal",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=history&phone={{phone}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "history"
+            },
+            {
+              "key": "phone",
+              "value": "{{phone}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.test(\"Batal tersimpan\",()=>pm.expect(pm.response.json().data.some(r=>r.status===\"batal\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "201 | pesan lagi",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=rentals",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "rentals"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer\": \"Penyewa Uji {{stamp}}\", \"phone\": \"{{phone}}\", \"pickup_date\": \"{{today}}\", \"return_date\": \"{{tomorrow}}\", \"items\": [{\"equipment_id\": \"{{tool_id}}\", \"qty\": 1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\",function(){pm.response.to.have.status(201);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.collectionVariables.set(\"rental2\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | ambil",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=status&id={{rental2}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "status"
+            },
+            {
+              "key": "id",
+              "value": "{{rental2}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"diambil\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | kembali",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=status&id={{rental2}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "status"
+            },
+            {
+              "key": "id",
+              "value": "{{rental2}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"kembali\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | daftar aktif mengecualikan kembali/batal",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=rentals",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "rentals"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.test(\"Tidak memuat status terminal\",()=>pm.expect(pm.response.json().data.every(r=>[\"dipesan\",\"diambil\"].includes(r.status))).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | riwayat kembali",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=history&phone={{phone}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "history"
+            },
+            {
+              "key": "phone",
+              "value": "{{phone}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});",
+              "pm.test(\"Riwayat kembali tersedia\",()=>pm.expect(pm.response.json().data.some(r=>r.status===\"kembali\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "422 | tanggal kembali lampau",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=rentals",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "rentals"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer\": \"Penyewa Uji {{stamp}}\", \"phone\": \"{{phone}}\", \"pickup_date\": \"{{today}}\", \"return_date\": \"{{yesterday}}\", \"items\": [{\"equipment_id\": \"{{tool_id}}\", \"qty\": 1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 422\",function(){pm.response.to.have.status(422);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 | logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "logout"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 | sesi berakhir",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api.php?resource=session",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api.php"
+          ],
+          "query": [
+            {
+              "key": "resource",
+              "value": "session"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\",function(){pm.response.to.have.status(401);});",
+              "pm.test(\"Respons JSON\",function(){pm.response.to.be.json;});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
